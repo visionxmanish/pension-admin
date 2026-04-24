@@ -40,7 +40,7 @@ class DashboardRepoImpl implements DashboardRepo {
   @override
   Future<List<UserListModel>> getAllUsers() async {
     try {
-      final response = await _dio.get(ApiEndpoints.adminUsers);
+      final response = await _dio.get(ApiEndpoints.adminLatestUsers);
 
       if (response.statusCode == 200) {
         final users = (response.data['results'] as List)
