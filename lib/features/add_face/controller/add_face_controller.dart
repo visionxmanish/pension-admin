@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_face_mesh_detection/google_mlkit_face_mesh_detection.dart';
 import 'package:pension_admin/constants/api_constants.dart';
 import 'package:dio/dio.dart';
+import 'package:pension_admin/features/dashboard/data/dashboard_controller.dart';
 
 class AddFaceState {
   final CameraController? cameraController;
@@ -270,12 +271,13 @@ class AddFaceController extends AutoDisposeNotifier<AddFaceState> {
       log(formData.fields.toString());
       log("File exists: ${await File(state.capturedImagePath!).exists()}");
 
-      final response = await dio.post(
-        "${ApiConstants.baseUrl}/register",
-        data: formData,
-      );
+      final response = await dio.post(ApiEndpoints.register, data: formData);
 
       debugPrint('Upload success: ${response.data}');
+
+      // Automatically refresh dashboard to show the new pensioner
+      ref.invalidate(dashboardControllerProvider);
+
       return null;
     } catch (e) {
       debugPrint('Upload issue: $e');

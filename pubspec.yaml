@@ -49,6 +49,8 @@ dependencies:
   # utils
   flutter_styled_toast: ^2.3.0
 
+  timeago: ^3.7.1
+
 
 dev_dependencies:
   flutter_test:

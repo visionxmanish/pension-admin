@@ -87,7 +87,7 @@ class AddFaceNotifier extends AutoDisposeNotifier<AddFaceState> {
     try {
       final dio = DioClient.instance;
       final response = await dio.post(
-        "${ApiConstants.baseUrl}/register",
+        ApiEndpoints.register,
         data: {
           "pension_id": "123456789",
           "name": "Test Data",

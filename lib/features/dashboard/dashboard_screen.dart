@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +6,7 @@ import 'package:pension_admin/core/constants/app_colors.dart';
 import 'package:pension_admin/features/dashboard/data/dashboard_controller.dart';
 import 'package:pension_admin/features/dashboard/data/models/dashboard_model.dart';
 import 'dashboard_bottom_nav.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -39,19 +38,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               Consumer(
                 builder: (context, ref, child) {
-                  final DashboardState dashboardState = ref.watch(
-                    dashboardControllerProvider,
-                  );
-                  return Column(
-                    children: [
-                      const SizedBox(height: 32),
-                      _buildSummaryCards(dashboardState.dashboardData),
-                      const SizedBox(height: 32),
-                      _buildRecentActivity(),
-                      const SizedBox(height: 32),
-                      _buildSystemHealth(),
-                      const SizedBox(height: 32),
-                    ],
+                  final dashboardAsync = ref.watch(dashboardControllerProvider);
+
+                  return dashboardAsync.when(
+                    data: (state) => Column(
+                      children: [
+                        const SizedBox(height: 32),
+                        _buildSummaryCards(state.dashboardData),
+                        const SizedBox(height: 32),
+                        _buildRecentActivity(),
+                        const SizedBox(height: 32),
+                        _buildSystemHealth(),
+                        const SizedBox(height: 32),
+                      ],
+                    ),
+                    loading: () => const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32.0),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primaryBlue,
+                        ),
+                      ),
+                    ),
+                    error: (err, stack) => Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Text(
+                          'Error: $err',
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -271,7 +288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         // Card 3: Pending Review
         _buildStatCard(
           title: 'PENDING REVIEW',
-          value: '156',
+          value: '0',
           valueColor: Colors.black,
           subtitleWidget: Row(
             children: const [
@@ -297,8 +314,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 16),
         // Card 4: System Failures
         _buildStatCard(
-          title: 'SYSTEM FAILURES',
-          value: '12',
+          title: 'TOTAL FAILED VERIFICATION',
+          value: data.totalFailedVerifications,
           valueColor: Colors.redAccent,
           subtitleWidget: Row(
             children: const [
@@ -403,53 +420,86 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        _buildActivityItem(
-          icon: Icons.assignment_turned_in,
-          iconColor: AppColors.primaryBlue,
-          iconBgColor: AppColors.primaryBlue.withValues(alpha: 0.1),
-          title: 'Shrestha, Madhav Raj',
-          subtitle: 'Staff Code: #NRB-1921 • Verification Success',
-          timeDesc: '2 mins ago',
-          badgeText: 'COMPLETED',
-          badgeColor: Colors.green,
-          badgeBgColor: Colors.green.withValues(alpha: 0.15),
+        Consumer(
+          builder: (context, ref, child) {
+            final dashboardAsync = ref.watch(dashboardControllerProvider);
+            return dashboardAsync.when(
+              data: (state) => Column(
+                children: state.users.take(4).map((user) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12.0),
+                    child: _buildActivityItem(
+                      icon: Icons.person_add_alt_1,
+                      iconColor: AppColors.primaryBlue,
+                      iconBgColor: AppColors.primaryBlue.withValues(alpha: 0.1),
+                      title: user.name,
+                      subtitle: 'Staff Code: #${user.pensionId} • Registered',
+                      timeDesc: timeago.format(
+                        DateTime.parse(user.createdAt),
+                        allowFromNow: true,
+                      ),
+                      badgeText: user.isActive ? 'ACTIVE' : 'INACTIVE',
+                      badgeColor: user.isActive ? Colors.green : Colors.red,
+                      badgeBgColor: user.isActive
+                          ? Colors.green.withValues(alpha: 0.15)
+                          : Colors.red.withValues(alpha: 0.15),
+                    ),
+                  );
+                }).toList(),
+              ),
+              loading: () =>
+                  const SizedBox.shrink(), // Already showing loading in main builder
+              error: (err, stack) => const SizedBox.shrink(),
+            );
+          },
         ),
-        const SizedBox(height: 12),
-        _buildActivityItem(
-          icon: Icons.upload_file,
-          iconColor: AppColors.primaryBlue,
-          iconBgColor: AppColors.primaryBlue.withValues(alpha: 0.1),
-          title: 'Gurung, Anjali',
-          subtitle: 'Staff Code: #NRB-1120 • Document Re-upload',
-          timeDesc: '1 hour ago',
-          badgeText: 'PENDING REVIEW',
-          badgeColor: const Color(0xFF6A5ACD),
-          badgeBgColor: const Color(0xFF6A5ACD).withValues(alpha: 0.15),
-        ),
-        const SizedBox(height: 12),
-        _buildActivityItem(
-          icon: Icons.fingerprint,
-          iconColor: Colors.redAccent,
-          iconBgColor: Colors.redAccent.withValues(alpha: 0.1),
-          title: 'Thapa, Prem Bahadur',
-          subtitle: 'Staff Code: #NRB-4502 • Biometric Verification',
-          timeDesc: '8 hours ago',
-          badgeText: 'FAILED',
-          badgeColor: Colors.redAccent,
-          badgeBgColor: Colors.redAccent.withValues(alpha: 0.15),
-        ),
-        const SizedBox(height: 12),
-        _buildActivityItem(
-          icon: Icons.person_add_alt_1,
-          iconColor: Colors.teal,
-          iconBgColor: Colors.teal.withValues(alpha: 0.1),
-          title: 'Lama, Pemba',
-          subtitle: 'Staff Code: #NRB-8932 • New Enrollment',
-          timeDesc: 'Yesterday',
-          badgeText: 'COMPLETED',
-          badgeColor: Colors.teal,
-          badgeBgColor: Colors.teal.withValues(alpha: 0.15),
-        ),
+        // _buildActivityItem(
+        //   icon: Icons.assignment_turned_in,
+        //   iconColor: AppColors.primaryBlue,
+        //   iconBgColor: AppColors.primaryBlue.withValues(alpha: 0.1),
+        //   title: 'Shrestha, Madhav Raj',
+        //   subtitle: 'Staff Code: #NRB-1921 • Verification Success',
+        //   timeDesc: '2 mins ago',
+        //   badgeText: 'COMPLETED',
+        //   badgeColor: Colors.green,
+        //   badgeBgColor: Colors.green.withValues(alpha: 0.15),
+        // ),
+        // const SizedBox(height: 12),
+        // _buildActivityItem(
+        //   icon: Icons.upload_file,
+        //   iconColor: AppColors.primaryBlue,
+        //   iconBgColor: AppColors.primaryBlue.withValues(alpha: 0.1),
+        //   title: 'Gurung, Anjali',
+        //   subtitle: 'Staff Code: #NRB-1120 • Document Re-upload',
+        //   timeDesc: '1 hour ago',
+        //   badgeText: 'PENDING REVIEW',
+        //   badgeColor: const Color(0xFF6A5ACD),
+        //   badgeBgColor: const Color(0xFF6A5ACD).withValues(alpha: 0.15),
+        // ),
+        // const SizedBox(height: 12),
+        // _buildActivityItem(
+        //   icon: Icons.fingerprint,
+        //   iconColor: Colors.redAccent,
+        //   iconBgColor: Colors.redAccent.withValues(alpha: 0.1),
+        //   title: 'Thapa, Prem Bahadur',
+        //   subtitle: 'Staff Code: #NRB-4502 • Biometric Verification',
+        //   timeDesc: '8 hours ago',
+        //   badgeText: 'FAILED',
+        //   badgeColor: Colors.redAccent,
+        //   badgeBgColor: Colors.redAccent.withValues(alpha: 0.15),
+        // ),
+        // const SizedBox(height: 12),
+        // _buildActivityItem(
+        //   icon: Icons.person_add_alt_1,
+        //   iconColor: Colors.teal,
+        //   iconBgColor: Colors.teal.withValues(alpha: 0.1),
+        //   title: 'Lama, Pemba',
+        //   subtitle: 'Staff Code: #NRB-8932 • New Enrollment',
+        //   timeDesc: 'Yesterday',
+        //   badgeText: 'COMPLETED',
+        //   badgeColor: Colors.teal,
+        //   badgeBgColor: Colors.teal.withValues(alpha: 0.15),
+        // ),
       ],
     );
   }
