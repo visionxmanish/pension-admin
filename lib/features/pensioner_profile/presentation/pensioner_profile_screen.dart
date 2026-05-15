@@ -6,6 +6,8 @@ import 'package:pension_admin/features/pensioner_profile/presentation/controller
 import 'package:pension_admin/common/models/pensioner_detail_model.dart';
 import 'package:pension_admin/common/models/nominee_model.dart';
 import 'package:pension_admin/common/widgets/text_input.dart';
+import 'package:pension_admin/features/pensioner_profile/presentation/widgets/pensioner_info_card.dart';
+import 'package:pension_admin/features/pensioner_profile/presentation/widgets/pensioner_primary_details_card.dart';
 
 class PensionerProfileScreen extends ConsumerWidget {
   final String pensionerId;
@@ -48,6 +50,8 @@ class PensionerProfileScreen extends ConsumerWidget {
                     pensioner: data,
                     onEdit: () => _showEditPensionerModal(context, data),
                   ),
+                  const SizedBox(height: 24),
+                  PensionerPrimaryDetailsCard(),
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -171,105 +175,6 @@ class PensionerProfileScreen extends ConsumerWidget {
             scrollController: controller,
           ),
         ),
-      ),
-    );
-  }
-}
-
-// --- Modular Components ---
-
-class PensionerInfoCard extends StatelessWidget {
-  final PensionerDetailModel pensioner;
-  final VoidCallback onEdit;
-
-  const PensionerInfoCard({
-    super.key,
-    required this.pensioner,
-    required this.onEdit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primaryBlue,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryBlue.withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 32,
-            backgroundColor: Colors.white,
-            child: Text(
-              pensioner.name.isNotEmpty ? pensioner.name[0].toUpperCase() : 'P',
-              style: const TextStyle(
-                color: AppColors.primaryBlue,
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  pensioner.name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Pension ID: ${pensioner.pensionId}',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: pensioner.isActive
-                        ? Colors.green.shade400
-                        : Colors.red.shade400,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    pensioner.isActive
-                        ? 'Active Pensioner'
-                        : 'Inactive Pensioner',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: onEdit,
-            icon: const Icon(Icons.edit, color: Colors.white),
-            tooltip: 'Edit Pensioner Details',
-          ),
-        ],
       ),
     );
   }
