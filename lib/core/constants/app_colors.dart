@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const primaryBlue = Color(0xFF1E3A8A);
-  static const background = Color(0xFFF6F8FA);
+  static const background = Color(0xFFF8F9FF);
   static const cardBackground = Colors.white;
   static const textGrey = Color(0xFF6B7280);
   static const textLightGrey = Color(0xFF9CA3AF);

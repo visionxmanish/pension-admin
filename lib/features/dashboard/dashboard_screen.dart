@@ -428,21 +428,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: state.users.take(4).map((user) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12.0),
-                    child: _buildActivityItem(
-                      icon: Icons.person_add_alt_1,
-                      iconColor: AppColors.primaryBlue,
-                      iconBgColor: AppColors.primaryBlue.withValues(alpha: 0.1),
-                      title: user.name,
-                      subtitle: 'Staff Code: #${user.pensionId} • Registered',
-                      timeDesc: timeago.format(
-                        DateTime.parse(user.createdAt),
-                        allowFromNow: true,
+                    child: InkWell(
+                      onTap: () {
+                        context.push(
+                          RoutePaths.pensionerProfile,
+                          extra: user.pensionId,
+                        );
+                      },
+                      child: _buildActivityItem(
+                        icon: Icons.person_add_alt_1,
+                        iconColor: AppColors.primaryBlue,
+                        iconBgColor: AppColors.primaryBlue.withValues(
+                          alpha: 0.1,
+                        ),
+                        title: user.name,
+                        subtitle: 'Staff Code: #${user.pensionId} • Registered',
+                        timeDesc: timeago.format(
+                          DateTime.parse(user.createdAt),
+                          allowFromNow: true,
+                        ),
+                        badgeText: user.isActive ? 'ACTIVE' : 'INACTIVE',
+                        badgeColor: user.isActive ? Colors.green : Colors.red,
+                        badgeBgColor: user.isActive
+                            ? Colors.green.withValues(alpha: 0.15)
+                            : Colors.red.withValues(alpha: 0.15),
                       ),
-                      badgeText: user.isActive ? 'ACTIVE' : 'INACTIVE',
-                      badgeColor: user.isActive ? Colors.green : Colors.red,
-                      badgeBgColor: user.isActive
-                          ? Colors.green.withValues(alpha: 0.15)
-                          : Colors.red.withValues(alpha: 0.15),
                     ),
                   );
                 }).toList(),

@@ -6,6 +6,7 @@ import 'package:pension_admin/features/add_face/failed/failure_screen.dart';
 import 'package:pension_admin/features/add_pensioner/add_pensioner_screen.dart';
 import 'package:pension_admin/features/auth/login_screen.dart';
 import 'package:pension_admin/features/dashboard/dashboard_screen.dart';
+import 'package:pension_admin/features/pensioner_profile/presentation/pensioner_profile_screen.dart';
 
 class AppRouter {
   static final router = GoRouter(
@@ -35,6 +36,11 @@ class AppRouter {
       GoRoute(
         path: RoutePaths.addPensioner,
         builder: (context, state) => const AddPensionerScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.pensionerProfile,
+        builder: (context, state) =>
+            PensionerProfileScreen(pensionerId: state.extra as String),
       ),
     ],
   );

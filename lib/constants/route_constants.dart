@@ -6,4 +6,7 @@ class RoutePaths {
   static const String dashboard = "/dashboard";
   static const String auth = "/login";
   static const String addPensioner = "/add-pensioner";
+
+  // ===================== Pensioner profile Related =====================
+  static const String pensionerProfile = "/pensioner-profile";
 }

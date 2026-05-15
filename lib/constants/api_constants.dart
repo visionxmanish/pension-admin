@@ -5,6 +5,8 @@ class ApiConstants {
   static const adminLatestUsers = "api-admin/users/latest/";
   static const adminUsers = "api-admin/users/";
   static const String register = "register/";
+
+  static const String getPensionerDetail = "api-admin/users/";
 }
 
 class ApiEndpoints {
@@ -20,4 +22,7 @@ class ApiEndpoints {
 
   static const String adminLatestUsers =
       "${ApiConstants.baseUrl}${ApiConstants.adminLatestUsers}";
+
+  static const String getPensionerDetail =
+      "${ApiConstants.baseUrl}${ApiConstants.getPensionerDetail}";
 }
